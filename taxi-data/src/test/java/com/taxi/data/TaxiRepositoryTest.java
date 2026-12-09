@@ -1,13 +1,15 @@
 package com.taxi.data;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.Test;
 
-import java.io.UncheckedIOException;
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TaxiRepositoryTest {
 
@@ -40,15 +42,17 @@ class TaxiRepositoryTest {
 
     @Test
     void missingFileIsReported() {
-        IllegalStateException e = assertThrows(IllegalStateException.class,
-                () -> TaxiRepository.load("no-such-file.json"));
-        assertTrue(e.getMessage().contains("no-such-file.json"));
+        TaxiDataNotFoundException e = assertThrows(TaxiDataNotFoundException.class,
+                ()-> TaxiRepository.load("file.json"));
+        assertEquals("Не найден файл с данными: file.json", e.getMessage());
+        assertNull(e.getCause());
     }
 
     @Test
     void brokenJsonIsReported() {
-        UncheckedIOException e = assertThrows(UncheckedIOException.class,
-                () -> TaxiRepository.load("broken.json"));
-        assertTrue(e.getMessage().contains("broken.json"));
+        TaxiDataReadException e = assertThrows(TaxiDataReadException.class,
+                ()-> TaxiRepository.load("broken.json"));
+        assertEquals("Ошибка чтения файла с данными: broken.json", e.getMessage());
+        assertInstanceOf(IOException.class, e.getCause());
     }
 }
