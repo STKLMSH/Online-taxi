@@ -45,7 +45,7 @@ class TaxiRepositoryTest {
         TaxiDataNotFoundException e = assertThrows(TaxiDataNotFoundException.class,
                 ()-> TaxiRepository.load("file.json"));
         assertEquals("Не найден файл с данными: file.json", e.getMessage());
-        assertNull(e.getCause());
+        assertNull(e.getCause(), "Для отсутствующего файла причины быть не должно");
     }
 
     @Test
